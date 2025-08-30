@@ -1,0 +1,57 @@
+{
+  "name": "tennis-match-puzzle",
+  "version": "1.0.0",
+  "description": "Tennis-themed match-3 puzzle game built with vanilla JavaScript",
+  "type": "module",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:verbose": "jest --verbose",
+    "serve": "python -m http.server 8000",
+    "serve:node": "npx serve .",
+    "lint": "eslint js/ tests/",
+    "lint:fix": "eslint js/ tests/ --fix"
+  },
+  "keywords": [
+    "game",
+    "puzzle",
+    "match-3",
+    "tennis",
+    "javascript",
+    "html5",
+    "css3"
+  ],
+  "author": "Tennis Match Puzzle Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "babel-jest": "^29.7.0",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "jsdom": "^26.1.0"
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true,
+      "jest": true,
+      "node": true
+    },
+    "extends": [
+      "eslint:recommended"
+    ],
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "module"
+    },
+    "rules": {
+      "no-unused-vars": "warn",
+      "no-console": "off",
+      "prefer-const": "error",
+      "no-var": "error"
+    }
+  }
+}

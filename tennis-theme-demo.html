@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Theme Demo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+        .demo-tile {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+        .demo-controls {
+            text-align: center;
+            margin: 20px;
+        }
+        .demo-btn {
+            margin: 5px;
+            padding: 10px 20px;
+            background: #2e8b57;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <header class="game-header">
+            <h1>网球主题演示</h1>
+        </header>
+        
+        <div class="demo-controls">
+            <button class="demo-btn" onclick="testMatchEffect()">测试匹配效果</button>
+            <button class="demo-btn" onclick="testSparkleEffect()">测试闪光效果</button>
+            <button class="demo-btn" onclick="testComboEffect()">测试连击效果</button>
+        </div>
+        
+        <div class="demo-grid">
+            <div class="tile demo-tile" data-type="tennis-ball">
+                <div class="tile-content">
+                    <div class="tile-icon">🎾</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+            <div class="tile demo-tile" data-type="racket">
+                <div class="tile-content">
+                    <div class="tile-icon">🏸</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+            <div class="tile demo-tile" data-type="trophy">
+                <div class="tile-content">
+                    <div class="tile-icon">🏆</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+            <div class="tile demo-tile" data-type="court">
+                <div class="tile-content">
+                    <div class="tile-icon">🏟️</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+            <div class="tile demo-tile" data-type="shoes">
+                <div class="tile-content">
+                    <div class="tile-icon">👟</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+            <div class="tile demo-tile" data-type="net">
+                <div class="tile-content">
+                    <div class="tile-icon">🥅</div>
+                    <div class="tile-effects"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testMatchEffect() {
+            const tiles = document.querySelectorAll('.demo-tile');
+            tiles.forEach((tile, index) => {
+                setTimeout(() => {
+                    tile.classList.add('matched');
+                    setTimeout(() => {
+                        tile.classList.remove('matched');
+                    }, 1000);
+                }, index * 200);
+            });
+        }
+
+        function testSparkleEffect() {
+            const tiles = document.querySelectorAll('.demo-tile');
+            tiles.forEach((tile, index) => {
+                setTimeout(() => {
+                    const effectsContainer = tile.querySelector('.tile-effects');
+                    
+                    // Add sparkle background
+                    const sparkleBackground = document.createElement('div');
+                    sparkleBackground.className = 'sparkle-background';
+                    effectsContainer.appendChild(sparkleBackground);
+                    
+                    // Add main sparkle effect
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle-effect';
+                    effectsContainer.appendChild(sparkle);
+                    
+                    // Clean up
+                    setTimeout(() => {
+                        if (sparkleBackground.parentNode) sparkleBackground.parentNode.removeChild(sparkleBackground);
+                        if (sparkle.parentNode) sparkle.parentNode.removeChild(sparkle);
+                    }, 1200);
+                }, index * 150);
+            });
+        }
+
+        function testComboEffect() {
+            const tiles = document.querySelectorAll('.demo-tile');
+            tiles.forEach((tile, index) => {
+                setTimeout(() => {
+                    tile.classList.add('matched');
+                    
+                    const effectsContainer = tile.querySelector('.tile-effects');
+                    const comboText = document.createElement('div');
+                    comboText.textContent = `COMBO x${index + 1}`;
+                    comboText.style.cssText = `
+                        position: absolute;
+                        top: -20px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        color: #FFD700;
+                        font-weight: bold;
+                        font-size: 12px;
+                        text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+                        animation: comboFloat 1.5s ease-out;
+                        pointer-events: none;
+                        z-index: 20;
+                    `;
+                    effectsContainer.appendChild(comboText);
+                    
+                    setTimeout(() => {
+                        tile.classList.remove('matched');
+                        if (comboText.parentNode) comboText.parentNode.removeChild(comboText);
+                    }, 1500);
+                }, index * 200);
+            });
+        }
+
+        // Add combo animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes comboFloat {
+                0% {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(0) scale(0.5);
+                }
+                30% {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(-10px) scale(1.2);
+                }
+                70% {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(-15px) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(-25px) scale(0.8);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

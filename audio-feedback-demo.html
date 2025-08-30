@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音效和反馈系统演示 - Audio & Feedback Demo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .demo-title {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .demo-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .demo-section h3 {
+            color: #FFD700;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+        
+        .demo-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .demo-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+        
+        .demo-btn.secondary {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .demo-btn.secondary:hover {
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        .demo-btn.warning {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+        
+        .demo-btn.warning:hover {
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+            max-width: 300px;
+        }
+        
+        .demo-tile {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .demo-tile:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .status-display {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: white;
+            font-family: monospace;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .demo-container {
+                padding: 20px;
+            }
+            
+            .demo-buttons {
+                justify-content: center;
+            }
+            
+            .demo-grid {
+                margin: 20px auto 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 class="demo-title">🎾 音效和反馈系统演示</h1>
+        
+        <div class="demo-section">
+            <h3>🔊 音效系统测试</h3>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 15px;">
+                点击按钮测试不同的游戏音效。首次点击将初始化音频系统。
+            </p>
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="testSwapSound()">交换音效</button>
+                <button class="demo-btn" onclick="testMatchSound()">匹配音效</button>
+                <button class="demo-btn" onclick="testComboSound()">连击音效</button>
+                <button class="demo-btn" onclick="testDropSound()">下落音效</button>
+                <button class="demo-btn secondary" onclick="testInvalidSound()">无效移动</button>
+                <button class="demo-btn secondary" onclick="testSelectSound()">选择音效</button>
+                <button class="demo-btn warning" onclick="testGameOverSound()">游戏结束</button>
+                <button class="demo-btn warning" onclick="testLevelUpSound()">升级音效</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>🎵 背景音乐控制</h3>
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="startMusic()">开始背景音乐</button>
+                <button class="demo-btn secondary" onclick="stopMusic()">停止背景音乐</button>
+                <button class="demo-btn" onclick="toggleMusic()">切换音乐</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>✨ 视觉效果测试</h3>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 15px;">
+                点击下方的网球图标测试各种视觉反馈效果。
+            </p>
+            <div class="demo-grid">
+                <div class="demo-tile" onclick="testSparkleEffect(this)">🎾</div>
+                <div class="demo-tile" onclick="testRippleEffect(this)">🏸</div>
+                <div class="demo-tile" onclick="testComboEffect(this)">🏆</div>
+                <div class="demo-tile" onclick="testTrophyEffect(this)">🏟️</div>
+                <div class="demo-tile" onclick="testFloatingScore(this)">👟</div>
+                <div class="demo-tile" onclick="testTennisBalls(this)">🥅</div>
+                <div class="demo-tile" onclick="testScreenShake(this)">💥</div>
+                <div class="demo-tile" onclick="testAllEffects(this)">🌟</div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>⚙️ 设置控制</h3>
+            <div class="controls-grid">
+                <div>
+                    <h4 style="color: #FFD700; margin-bottom: 10px;">音效设置</h4>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" onclick="toggleSound()">切换音效</button>
+                        <button class="demo-btn secondary" onclick="setVolume(0.5)">音量 50%</button>
+                        <button class="demo-btn secondary" onclick="setVolume(1.0)">音量 100%</button>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="color: #FFD700; margin-bottom: 10px;">视觉效果设置</h4>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" onclick="toggleEffects()">切换效果</button>
+                        <button class="demo-btn secondary" onclick="clearAllEffects()">清除所有效果</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-display" id="status">
+            状态: 等待初始化...
+        </div>
+    </div>
+
+    <script type="module">
+        import { AudioManager } from './js/utils/AudioManager.js';
+        import { FeedbackManager } from './js/utils/FeedbackManager.js';
+        
+        // Initialize managers
+        let audioManager;
+        let feedbackManager;
+        let isInitialized = false;
+        
+        // Initialize on first user interaction
+        async function initialize() {
+            if (isInitialized) return;
+            
+            try {
+                audioManager = new AudioManager();
+                feedbackManager = new FeedbackManager(document.body);
+                
+                await audioManager.initialize();
+                
+                isInitialized = true;
+                updateStatus('系统已初始化 ✅');
+                
+                console.log('Audio and Feedback systems initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize systems:', error);
+                updateStatus('初始化失败 ❌: ' + error.message);
+            }
+        }
+        
+        function updateStatus(message) {
+            const statusEl = document.getElementById('status');
+            if (statusEl) {
+                statusEl.textContent = '状态: ' + message;
+            }
+        }
+        
+        // Audio test functions
+        window.testSwapSound = async () => {
+            await initialize();
+            audioManager.playSwapSound();
+            updateStatus('播放交换音效 🔄');
+        };
+        
+        window.testMatchSound = async () => {
+            await initialize();
+            audioManager.playMatchSound(3, 1);
+            updateStatus('播放匹配音效 ✨');
+        };
+        
+        window.testComboSound = async () => {
+            await initialize();
+            audioManager.playMatchSound(4, 3);
+            updateStatus('播放连击音效 🔥');
+        };
+        
+        window.testDropSound = async () => {
+            await initialize();
+            audioManager.playDropSound(5);
+            updateStatus('播放下落音效 ⬇️');
+        };
+        
+        window.testInvalidSound = async () => {
+            await initialize();
+            audioManager.playInvalidSound();
+            updateStatus('播放无效移动音效 ❌');
+        };
+        
+        window.testSelectSound = async () => {
+            await initialize();
+            audioManager.playSelectSound();
+            updateStatus('播放选择音效 👆');
+        };
+        
+        window.testGameOverSound = async () => {
+            await initialize();
+            audioManager.playGameOverSound();
+            updateStatus('播放游戏结束音效 💀');
+        };
+        
+        window.testLevelUpSound = async () => {
+            await initialize();
+            audioManager.playLevelUpSound();
+            updateStatus('播放升级音效 🎉');
+        };
+        
+        // Music control functions
+        window.startMusic = async () => {
+            await initialize();
+            audioManager.startBackgroundMusic();
+            updateStatus('开始背景音乐 🎵');
+        };
+        
+        window.stopMusic = async () => {
+            await initialize();
+            audioManager.stopBackgroundMusic();
+            updateStatus('停止背景音乐 🔇');
+        };
+        
+        window.toggleMusic = async () => {
+            await initialize();
+            const enabled = audioManager.toggleMusic();
+            updateStatus(`背景音乐: ${enabled ? '开启' : '关闭'} ${enabled ? '🎵' : '🔇'}`);
+        };
+        
+        // Visual effects test functions
+        window.testSparkleEffect = async (element) => {
+            await initialize();
+            feedbackManager.createSparkleEffect(element, 2);
+            updateStatus('创建闪光效果 ✨');
+        };
+        
+        window.testRippleEffect = async (element) => {
+            await initialize();
+            feedbackManager.createRippleEffect(element, '#4CAF50');
+            updateStatus('创建涟漪效果 🌊');
+        };
+        
+        window.testComboEffect = async (element) => {
+            await initialize();
+            feedbackManager.createComboBurst(element, 5);
+            updateStatus('创建连击爆发效果 💥');
+        };
+        
+        window.testTrophyEffect = async (element) => {
+            await initialize();
+            const rect = element.getBoundingClientRect();
+            feedbackManager.createTrophyParticles(rect.left + rect.width/2, rect.top + rect.height/2, 6);
+            updateStatus('创建奖杯粒子效果 🏆');
+        };
+        
+        window.testFloatingScore = async (element) => {
+            await initialize();
+            feedbackManager.createFloatingScore(element, 500, '#FFD700');
+            updateStatus('创建浮动分数效果 +500');
+        };
+        
+        window.testTennisBalls = async (element) => {
+            await initialize();
+            const rect = element.getBoundingClientRect();
+            feedbackManager.createTennisBallParticles(rect.left + rect.width/2, rect.top + rect.height/2, 8);
+            updateStatus('创建网球粒子效果 🎾');
+        };
+        
+        window.testScreenShake = async (element) => {
+            await initialize();
+            feedbackManager.createScreenShake(2, 500);
+            updateStatus('创建屏幕震动效果 📳');
+        };
+        
+        window.testAllEffects = async (element) => {
+            await initialize();
+            // Combine multiple effects
+            feedbackManager.createSparkleEffect(element, 3);
+            feedbackManager.createRippleEffect(element, '#FF6B6B');
+            
+            setTimeout(() => {
+                const rect = element.getBoundingClientRect();
+                feedbackManager.createTennisBallParticles(rect.left + rect.width/2, rect.top + rect.height/2, 10);
+            }, 200);
+            
+            setTimeout(() => {
+                feedbackManager.createScreenShake(1.5, 300);
+            }, 400);
+            
+            audioManager.playMatchSound(5, 4);
+            updateStatus('创建组合效果 🌟💥✨');
+        };
+        
+        // Settings functions
+        window.toggleSound = async () => {
+            await initialize();
+            const enabled = audioManager.toggleSound();
+            updateStatus(`音效: ${enabled ? '开启' : '关闭'} ${enabled ? '🔊' : '🔇'}`);
+        };
+        
+        window.setVolume = async (volume) => {
+            await initialize();
+            audioManager.setVolume(volume);
+            updateStatus(`音量设置为: ${Math.round(volume * 100)}% 🔊`);
+        };
+        
+        window.toggleEffects = async () => {
+            await initialize();
+            const enabled = feedbackManager.toggleEffects();
+            updateStatus(`视觉效果: ${enabled ? '开启' : '关闭'} ${enabled ? '✨' : '🚫'}`);
+        };
+        
+        window.clearAllEffects = async () => {
+            await initialize();
+            feedbackManager.clearEffects();
+            updateStatus('清除所有视觉效果 🧹');
+        };
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStatus('点击任意按钮开始演示...');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Match Puzzle - Animation Demo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .demo-controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .demo-controls button {
+            margin: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .demo-controls button:hover {
+            background: #45a049;
+        }
+        
+        .demo-controls button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .game-info {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        #game-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 2px;
+            width: 480px;
+            height: 480px;
+            background: #333;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .tile {
+            background: linear-gradient(145deg, #f0f0f0, #d0d0d0);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tile-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 style="text-align: center; color: #333;">🎾 Tennis Match Puzzle - Animation Demo</h1>
+        
+        <div class="demo-controls">
+            <button id="demo-swap">Demo Swap Animation</button>
+            <button id="demo-match">Demo Match Animation</button>
+            <button id="demo-drop">Demo Drop Animation</button>
+            <button id="demo-queue">Demo Animation Queue</button>
+            <button id="reset-grid">Reset Grid</button>
+        </div>
+        
+        <div class="game-container">
+            <div class="game-info">
+                <div>Score: <span id="score">0</span></div>
+                <div>Level: <span id="level">1</span></div>
+            </div>
+            
+            <div id="game-grid"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GameView } from './js/views/GameView.js';
+        import { TileType, ALL_TILE_TYPES } from './js/utils/constants.js';
+
+        // Initialize the game view
+        const container = document.querySelector('.game-container');
+        const gameView = new GameView(container);
+
+        // Create a sample grid
+        function createSampleGrid() {
+            const grid = [];
+            for (let row = 0; row < 8; row++) {
+                grid[row] = [];
+                for (let col = 0; col < 8; col++) {
+                    grid[row][col] = ALL_TILE_TYPES[Math.floor(Math.random() * ALL_TILE_TYPES.length)];
+                }
+            }
+            return grid;
+        }
+
+        // Initialize grid
+        let currentGrid = createSampleGrid();
+        gameView.renderGrid(currentGrid);
+
+        // Demo functions
+        async function demoSwapAnimation() {
+            const button = document.getElementById('demo-swap');
+            button.disabled = true;
+            
+            try {
+                await gameView.animateSwap(
+                    { row: 2, col: 2 },
+                    { row: 2, col: 3 }
+                );
+                console.log('Swap animation completed!');
+            } catch (error) {
+                console.error('Swap animation error:', error);
+            }
+            
+            button.disabled = false;
+        }
+
+        async function demoMatchAnimation() {
+            const button = document.getElementById('demo-match');
+            button.disabled = true;
+            
+            try {
+                await gameView.animateMatch([
+                    { row: 1, col: 1 },
+                    { row: 1, col: 2 },
+                    { row: 1, col: 3 }
+                ]);
+                console.log('Match animation completed!');
+            } catch (error) {
+                console.error('Match animation error:', error);
+            }
+            
+            button.disabled = false;
+        }
+
+        async function demoDropAnimation() {
+            const button = document.getElementById('demo-drop');
+            button.disabled = true;
+            
+            try {
+                await gameView.animateDrop([
+                    {
+                        from: { row: 0, col: 0 },
+                        to: { row: 3, col: 0 },
+                        tile: TileType.TENNIS_BALL,
+                        duration: 400
+                    },
+                    {
+                        from: { row: 1, col: 1 },
+                        to: { row: 4, col: 1 },
+                        tile: TileType.RACKET,
+                        duration: 500
+                    }
+                ]);
+                console.log('Drop animation completed!');
+            } catch (error) {
+                console.error('Drop animation error:', error);
+            }
+            
+            button.disabled = false;
+        }
+
+        async function demoAnimationQueue() {
+            const button = document.getElementById('demo-queue');
+            button.disabled = true;
+            
+            try {
+                // Queue multiple animations
+                const animation1 = () => gameView.animateSwap({ row: 0, col: 0 }, { row: 0, col: 1 });
+                const animation2 = () => gameView.animateMatch([{ row: 2, col: 2 }, { row: 2, col: 3 }, { row: 2, col: 4 }]);
+                const animation3 = () => gameView.animateDrop([{
+                    from: { row: 0, col: 2 },
+                    to: { row: 5, col: 2 },
+                    tile: TileType.TROPHY,
+                    duration: 300
+                }]);
+
+                await gameView.queueAnimation(animation1);
+                await gameView.queueAnimation(animation2);
+                await gameView.queueAnimation(animation3);
+                
+                console.log('Animation queue completed!');
+            } catch (error) {
+                console.error('Animation queue error:', error);
+            }
+            
+            button.disabled = false;
+        }
+
+        function resetGrid() {
+            currentGrid = createSampleGrid();
+            gameView.renderGrid(currentGrid);
+            console.log('Grid reset!');
+        }
+
+        // Event listeners
+        document.getElementById('demo-swap').addEventListener('click', demoSwapAnimation);
+        document.getElementById('demo-match').addEventListener('click', demoMatchAnimation);
+        document.getElementById('demo-drop').addEventListener('click', demoDropAnimation);
+        document.getElementById('demo-queue').addEventListener('click', demoAnimationQueue);
+        document.getElementById('reset-grid').addEventListener('click', resetGrid);
+
+        console.log('Animation demo ready! Click the buttons to test different animations.');
+    </script>
+</body>
+</html>

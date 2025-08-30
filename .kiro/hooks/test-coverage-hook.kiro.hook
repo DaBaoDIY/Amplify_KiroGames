@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Test Coverage Monitor",
+  "description": "Monitors source file changes and ensures comprehensive test coverage by analyzing modified functions, checking existing tests, generating missing test cases, and running the test suite to maintain high code quality",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "js/**/*.js",
+      "css/**/*.css",
+      "index.html"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file has been modified. Please analyze the changes and ensure comprehensive test coverage:\n\n1. **Analyze Changes**: Examine the modified file to identify any new or modified functions, methods, classes, or significant logic changes\n2. **Check Test Coverage**: Look for corresponding tests in the tests/ directory that cover these changes\n3. **Generate Missing Tests**: If test coverage is missing or insufficient, create comprehensive test cases including:\n   - Unit tests for individual functions/methods\n   - Edge cases and error conditions  \n   - Integration tests for component interactions\n   - Tests following the MVC architecture pattern (GameModel, GameView, GameController, MatchEngine)\n4. **Run Test Suite**: Execute existing tests to ensure all tests pass after changes\n5. **Update Coverage Reports**: Generate test coverage reports and identify remaining gaps\n6. **Provide Summary**: Give a clear summary of testing status and recommendations\n\nFocus on maintaining high test coverage for:\n- Game components (GameModel, GameView, GameController, MatchEngine)\n- Utility functions (constants.js, errors.js)\n- Core functionality (match detection, scoring, animations)\n- Error handling and edge cases\n- Cross-browser compatibility features\n\nFollow the project's modular architecture patterns and ensure tests align with the tennis-themed match-3 game requirements."
+  }
+}
